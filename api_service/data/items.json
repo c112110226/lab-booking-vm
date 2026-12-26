@@ -1,0 +1,37 @@
+[
+  {
+    "item_id": "E01",
+    "name": "Keysight DSOX1102G 數位示波器",
+    "type": "equipment",
+    "location": "實驗室 A 區 2 號桌",
+    "description": "100 MHz 雙通道示波器，含探棒兩組"
+  },
+  {
+    "item_id": "E02",
+    "name": "Arduino Mega 2560 開發套件",
+    "type": "equipment",
+    "location": "實驗室 B 區器材櫃",
+    "description": "含感測器模組、麵包板與杜邦線"
+  },
+  {
+    "item_id": "E03",
+    "name": "GPU 運算工作站",
+    "type": "equipment",
+    "location": "實驗室 A 區機櫃",
+    "description": "用於深度學習模型訓練與訊號處理"
+  },
+  {
+    "item_id": "R01",
+    "name": "共用討論室",
+    "type": "room",
+    "location": "C 區會議空間",
+    "description": "可容納 6 人，含白板與投影機"
+  },
+  {
+    "item_id": "R02",
+    "name": "小組專題討論區",
+    "type": "room",
+    "location": "B 區靠窗空間",
+    "description": "可容納 4 人，含外接螢幕與插座"
+  }
+]
