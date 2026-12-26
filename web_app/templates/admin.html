@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理與系統日誌 - 實驗室預約系統</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <h1 class="brand">實驗室設備與討論室時段預約系統</h1>
+      <nav>
+        <a href="{{ url_for('index') }}">設備總覽與預約</a>
+        <a href="{{ url_for('bookings_page') }}">預約紀錄查詢</a>
+        <a href="{{ url_for('admin_page') }}" class="active">管理與系統日誌</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+      <h2>新增設備或討論室</h2>
+      <form action="{{ url_for('create_item') }}" method="POST" class="form-grid">
+        <div class="form-group">
+          <label for="item_id">項目編號 *</label>
+          <input type="text" id="item_id" name="item_id" placeholder="例如：E04 或 R03" required>
+        </div>
+
+        <div class="form-group">
+          <label for="name">項目名稱 *</label>
+          <input type="text" id="name" name="name" placeholder="例如：邏輯分析儀" required>
+        </div>
+
+        <div class="form-group">
+          <label for="type">分類 *</label>
+          <select id="type" name="type" required>
+            <option value="equipment">設備 (equipment)</option>
+            <option value="room">討論室 (room)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="location">擺放位置</label>
+          <input type="text" id="location" name="location" placeholder="例如：實驗室 A 區 3 號桌">
+        </div>
+
+        <div class="form-group form-span-2">
+          <label for="description">規格與說明</label>
+          <input type="text" id="description" name="description" placeholder="簡述設備規格或人數上限">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">新增項目</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>現有項目管理</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>名稱</th>
+              <th>分類</th>
+              <th>位置</th>
+              <th>說明</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td class="mono">{{ item.item_id }}</td>
+                <td>{{ item.name }}</td>
+                <td>
+                  <span class="badge badge-{{ item.type }}">
+                    {{ '設備' if item.type == 'equipment' else '討論室' }}
+                  </span>
+                </td>
+                <td>{{ item.location or '-' }}</td>
+                <td>{{ item.description or '-' }}</td>
+                <td>
+                  <form
+                    action="{{ url_for('delete_item', item_id=item.item_id) }}"
+                    method="POST"
+                    onsubmit="return confirm('確定要下架 {{ item.item_id }} 嗎？');"
+                  >
+                    <button type="submit" class="btn btn-danger btn-sm">下架</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>系統操作日誌（system.log）</h2>
+        <form action="{{ url_for('admin_page') }}" method="GET" class="inline-form">
+          <select name="limit">
+            {% for n in ['20', '50', '100', '200'] %}
+              <option value="{{ n }}" {% if limit == n %}selected{% endif %}>最近 {{ n }} 筆</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-outline btn-sm">重新整理</button>
+        </form>
+      </div>
+      <pre class="log-box">{% if logs %}{{ logs|join('\n') }}{% else %}尚無日誌紀錄{% endif %}</pre>
+    </section>
+  </main>
+</body>
+</html>
