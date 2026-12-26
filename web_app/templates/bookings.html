@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>預約紀錄查詢 - 實驗室預約系統</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <h1 class="brand">實驗室設備與討論室時段預約系統</h1>
+      <nav>
+        <a href="{{ url_for('index') }}">設備總覽與預約</a>
+        <a href="{{ url_for('bookings_page') }}" class="active">預約紀錄查詢</a>
+        <a href="{{ url_for('admin_page') }}">管理與系統日誌</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+      <h2>條件篩選</h2>
+      <form action="{{ url_for('bookings_page') }}" method="GET" class="filter-bar">
+        <select name="item_id">
+          <option value="">全部項目</option>
+          {% for item in items %}
+            <option value="{{ item.item_id }}" {% if filter_item_id == item.item_id %}selected{% endif %}>
+              {{ item.item_id }} - {{ item.name }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <input type="date" name="date" value="{{ filter_date }}">
+        <button type="submit" class="btn btn-primary">查詢</button>
+        <a href="{{ url_for('bookings_page') }}" class="btn btn-outline">清除條件</a>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>預約清單（共 {{ bookings|length }} 筆）</h2>
+      {% if bookings %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>預約編號</th>
+                <th>項目</th>
+                <th>預約人</th>
+                <th>日期</th>
+                <th>時段</th>
+                <th>用途</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in bookings %}
+                <tr>
+                  <td class="mono">{{ b.booking_id }}</td>
+                  <td>
+                    <span class="mono">{{ b.item_id }}</span><br>
+                    <small>{{ item_map.get(b.item_id, '') }}</small>
+                  </td>
+                  <td>{{ b.user_name }}</td>
+                  <td class="mono">{{ b.date }}</td>
+                  <td class="mono">{{ b.start_time }} - {{ b.end_time }}</td>
+                  <td>{{ b.purpose or '-' }}</td>
+                  <td class="ops">
+                    <details class="edit-details">
+                      <summary class="btn btn-outline btn-sm">修改</summary>
+                      <form action="{{ url_for('update_booking', booking_id=b.booking_id) }}" method="POST" class="edit-form">
+                        <label>日期 <input type="date" name="date" value="{{ b.date }}" required></label>
+                        <label>開始 <input type="time" name="start_time" value="{{ b.start_time }}" required></label>
+                        <label>結束 <input type="time" name="end_time" value="{{ b.end_time }}" required></label>
+                        <label>用途 <input type="text" name="purpose" value="{{ b.purpose or '' }}"></label>
+                        <button type="submit" class="btn btn-primary btn-sm">儲存修改</button>
+                      </form>
+                    </details>
+
+                    <form
+                      action="{{ url_for('delete_booking', booking_id=b.booking_id) }}"
+                      method="POST"
+                      onsubmit="return confirm('確定要取消預約 {{ b.booking_id }} 嗎？');"
+                    >
+                      <button type="submit" class="btn btn-danger btn-sm">取消</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty">目前沒有預約紀錄。</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
