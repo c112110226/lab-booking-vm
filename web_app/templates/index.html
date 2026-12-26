@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>實驗室設備與討論室時段預約系統</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <h1 class="brand">實驗室設備與討論室時段預約系統</h1>
+      <nav>
+        <a href="{{ url_for('index') }}" class="active">設備總覽與預約</a>
+        <a href="{{ url_for('bookings_page') }}">預約紀錄查詢</a>
+        <a href="{{ url_for('admin_page') }}">管理與系統日誌</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert alert-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="card">
+      <div class="section-header">
+        <h2>可預約設備與討論室</h2>
+        <div class="filter-tabs">
+          <a href="{{ url_for('index') }}" class="tab {% if not selected_type %}active{% endif %}">全部</a>
+          <a href="{{ url_for('index', type='equipment') }}" class="tab {% if selected_type == 'equipment' %}active{% endif %}">設備</a>
+          <a href="{{ url_for('index', type='room') }}" class="tab {% if selected_type == 'room' %}active{% endif %}">討論室</a>
+        </div>
+      </div>
+
+      {% if items %}
+        <div class="grid">
+          {% for item in items %}
+            <div class="item-card">
+              <div class="item-top">
+                <span class="item-id">{{ item.item_id }}</span>
+                <span class="badge badge-{{ item.type }}">
+                  {{ '設備' if item.type == 'equipment' else '討論室' }}
+                </span>
+              </div>
+              <h3>{{ item.name }}</h3>
+              <p class="meta">位置：{{ item.location or '未指定' }}</p>
+              <p class="desc">{{ item.description or '無額外說明' }}</p>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                onclick="document.getElementById('item_id').value='{{ item.item_id }}'; document.getElementById('booking-form').scrollIntoView({behavior:'smooth'});"
+              >
+                預約此項目
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">目前沒有符合條件的項目。</p>
+      {% endif %}
+    </section>
+
+    <section class="card" id="booking-form">
+      <h2>新增時段預約</h2>
+      <form action="{{ url_for('create_booking') }}" method="POST" class="form-grid">
+        <div class="form-group">
+          <label for="item_id">預約項目 *</label>
+          <select id="item_id" name="item_id" required>
+            {% for item in all_items %}
+              <option value="{{ item.item_id }}">{{ item.item_id }} - {{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="user_name">預約人姓名 *</label>
+          <input type="text" id="user_name" name="user_name" placeholder="例如：王小明" required>
+        </div>
+
+        <div class="form-group">
+          <label for="date">預約日期 *</label>
+          <input type="date" id="date" name="date" value="{{ today }}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="start_time">開始時間 *</label>
+          <input type="time" id="start_time" name="start_time" value="14:00" required>
+        </div>
+
+        <div class="form-group">
+          <label for="end_time">結束時間 *</label>
+          <input type="time" id="end_time" name="end_time" value="16:00" required>
+        </div>
+
+        <div class="form-group">
+          <label for="purpose">用途說明</label>
+          <input type="text" id="purpose" name="purpose" placeholder="例如：量測電路波形 / 小組討論">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">送出預約</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
